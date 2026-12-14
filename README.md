@@ -14,22 +14,16 @@ python app.py
 
 Open <http://127.0.0.1:5000>. Allow microphone access when prompted.
 
+## How it works
+
+Speech is recognized in the browser (Web Speech API). Final chunks are buffered; after a 700 ms pause the buffer is sent to `/api/turn`, where a small Gemini model punctuates it and decides whether the sentence is finished. Finished sentences go to the chat model (`/api/transcriptions`, with chat history), the answer is spoken via gTTS. After 3 s of silence the buffer is sent anyway. See `steps_done.md` for details.
+
 ## API
 
-`POST /api/transcriptions`
+`POST /api/turn` – `{"buffer": "what is the weather in", "history": [...], "force": false}` → `{"complete": false, "type": "fragment", "text": "What is the weather in", "remainder": "what is the weather in"}`
 
-Request:
+`POST /api/transcriptions` – `{"text": "What is the weather in Berlin?", "history": [{"role": "user"|"assistant", "text": "..."}]}` → `{"status": "received", "response": "..."}`
 
-```json
-{"text":"Hello from speech recognition"}
-```
-
-Success response (HTTP 201):
-
-```json
-{"status":"received","text":"Hello from speech recognition"}
-```
+`POST /api/text-to-speech` – form fields `text`, optional `lang` → `audio/mpeg`
 
 `GET /api/health` returns `{"status":"ok"}`.
-
-The current endpoint validates and echoes the transcript. Add persistence or a call to another service in `create_transcription()` when you decide where transcripts should go. Browser speech recognition support varies by browser; this app does not upload raw microphone audio or call a cloud speech service.

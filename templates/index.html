@@ -9,7 +9,7 @@
 <body>
   <main class="card">
     <h1>Speech to Text</h1>
-    <p class="intro">Speak into your microphone. The browser transcribes your speech and sends the text to this Flask app.</p>
+    <p class="intro">Speak into your microphone. Finished sentences are detected automatically, punctuated and sent to the assistant.</p>
     <label for="language">Recognition language</label>
     <select id="language">
       <option value="en-US">English (US)</option>
@@ -21,15 +21,18 @@
     <div class="controls">
       <button id="start" type="button">Start listening</button>
       <button id="stop" type="button" disabled>Stop</button>
+      <label class="toggle"><input id="autosend" type="checkbox" checked> Auto-send finished sentences</label>
     </div>
     <p id="status" role="status" aria-live="polite">Ready.</p>
-    <label for="transcript">Transcript</label>
-    <textarea id="transcript" rows="7" placeholder="Your recognized speech will appear here…"></textarea>
-    <button id="send" type="button" class="send">Send transcript to backend</button>
-    <pre id="response" aria-live="polite"></pre>
+    <div id="chat" class="chat" aria-live="polite"></div>
+    <div id="live" class="live" aria-label="Speech not yet sent"></div>
+    <div class="manual">
+      <input id="manual" type="text" placeholder="Type a message, or press Send to send what you said so far">
+      <button id="send" type="button">Send</button>
+    </div>
     <p class="note">Speech recognition availability depends on your browser. Allow microphone access when prompted.</p>
   </main>
-  <script src="{{ url_for('static', filename='app.js') }}"></script>
   <audio id="audio"></audio>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>
